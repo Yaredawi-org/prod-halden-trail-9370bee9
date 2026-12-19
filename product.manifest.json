@@ -2,7 +2,7 @@
   "product_id": "prod-halden-trail-9370bee9",
   "version": "v1",
   "language": "python",
-  "rationale": "Single-file stdlib-only Python 3.10+ implementation of the Halden Trail policy engine. Implements all rules (R001-R004) and event kinds with deterministic state persistence, idempotency enforcement, approval workflows, and virtual-time-driven overdue checks. No third-party dependencies.",
+  "rationale": "Single-file stdlib-only Python 3.10+ service implementing Halden Trail equipment loan, hardware approval, and overdue-check policies with deterministic JSON-RPC over stdio. All thresholds, windows, channels, and signatures driven from src/mold.json; state persisted via optional RUNTIME_STATE_PATH for blue-green swaps.",
   "build_command": [
     "/usr/bin/python3",
     "-m",

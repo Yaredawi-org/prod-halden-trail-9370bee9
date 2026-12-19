@@ -1,14 +1,8 @@
 [project]
-name = "halden-trail-policy-engine"
+name = "halden-trail-bot"
 version = "1.0.0"
-description = "Halden Trail policy engine for equipment loans and hardware approvals"
+description = "Halden Trail equipment loan & approval policy engine"
 readme = "README.md"
+license = {text = "MIT"}
 requires-python = ">=3.10"
 dependencies = []
-license = {text = "MIT"}
-classifiers = [
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-]
