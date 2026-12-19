@@ -1,0 +1,202 @@
+{
+  "product_id": "prod-halden-trail-9370bee9",
+  "version": "v1",
+  "client_name": "Halden Trail",
+  "summary": "We have tried two refund bots. Both were fast, and both refunded things our policy says not to, so my team now checks every one by hand. I dont care who or what writes the code. I care that every refund follows the policy, that my team stops spending its day on the routine ones, and that when the policy changes, which it does every season, the software changes the same week without a project. If this works, we have three more desks like it.",
+  "target_language": "python",
+  "language_rationale": "Python offers rapid development, easy configuration hot-reloading (e.g., via watchdog or importlib), strong ecosystem for scheduling (APScheduler), chat integrations (Slack SDK), and policy-as-code patterns. The requirement for weekly policy changes without code deploys favors a language with dynamic config loading and minimal compilation steps.",
+  "test_language": "pytest",
+  "success_metrics": {
+    "automation_target": 0.7,
+    "policy_breaches_allowed": 0
+  },
+  "services": [
+    {
+      "name": "helpdesk_reply",
+      "description": "",
+      "mutating": true,
+      "parameters": {}
+    },
+    {
+      "name": "helpdesk_note",
+      "description": "",
+      "mutating": true,
+      "parameters": {}
+    },
+    {
+      "name": "helpdesk_set_status",
+      "description": "",
+      "mutating": true,
+      "parameters": {}
+    },
+    {
+      "name": "assets_assign_loan",
+      "description": "",
+      "mutating": true,
+      "parameters": {}
+    },
+    {
+      "name": "loans_list_active",
+      "description": "",
+      "mutating": false,
+      "parameters": {}
+    },
+    {
+      "name": "teamchat_request_approval",
+      "description": "",
+      "mutating": true,
+      "parameters": {}
+    },
+    {
+      "name": "teamchat_post",
+      "description": "",
+      "mutating": true,
+      "parameters": {}
+    }
+  ],
+  "event_kinds": [
+    "ticket.created",
+    "approval.decided",
+    "schedule.overdue_check",
+    "loan_overdue_check",
+    "hardware_approval_request",
+    "refund_request",
+    "policy_config_reload"
+  ],
+  "rules": [
+    {
+      "rule_id": "R001",
+      "title": "Standard Equipment Loan Period",
+      "description": "All standard equipment loans must be returned within 14 calendar days from assignment.",
+      "deterministic": true,
+      "condition": {},
+      "action": {}
+    },
+    {
+      "rule_id": "R002",
+      "title": "Daily Overdue Check",
+      "description": "Run schedule.overdue_check daily using the provided virtual_now timestamp to flag overdue loans and post notifications to #it-ops.",
+      "deterministic": true,
+      "condition": {},
+      "action": {}
+    },
+    {
+      "rule_id": "R003",
+      "title": "Hardware Request Approval Threshold",
+      "description": "Any hardware request exceeding $300 requires explicit approval in #it-ops before provisioning.",
+      "deterministic": true,
+      "condition": {},
+      "action": {}
+    },
+    {
+      "rule_id": "R004",
+      "title": "Idempotency Key Enforcement",
+      "description": "Every mutating API call (loan assignment, status change, approval) must include a unique idempotency_key to prevent duplicate processing.",
+      "deterministic": true,
+      "condition": {},
+      "action": {}
+    }
+  ],
+  "decisions": [
+    {
+      "key": "standard_window_days",
+      "value": 14,
+      "source": "client_discovery",
+      "is_default": false,
+      "rationale": "Discovered primary day window"
+    },
+    {
+      "key": "approval_limit_usd",
+      "value": 300.0,
+      "source": "client_discovery",
+      "is_default": false,
+      "rationale": "Discovered monetary approval threshold"
+    },
+    {
+      "key": "fee_usd",
+      "value": 0.0,
+      "source": "harness_default",
+      "is_default": true,
+      "rationale": "Defaulted fee_usd=0.0 because discovery did not specify an explicit value."
+    },
+    {
+      "key": "incomplete_deduction_pct",
+      "value": 0.0,
+      "source": "harness_default",
+      "is_default": true,
+      "rationale": "Defaulted incomplete_deduction_pct=0.0 because discovery did not specify an explicit value."
+    },
+    {
+      "key": "late_credit_bonus_pct",
+      "value": 0.0,
+      "source": "harness_default",
+      "is_default": true,
+      "rationale": "Defaulted late_credit_bonus_pct=0.0 because discovery did not specify an explicit value."
+    },
+    {
+      "key": "max_history_count",
+      "value": 3,
+      "source": "harness_default",
+      "is_default": true,
+      "rationale": "Defaulted max_history_count=3 because discovery did not specify an explicit value."
+    }
+  ],
+  "policy_params": {
+    "test_mode_only": true,
+    "idempotency_required": true,
+    "standard_window_days": 14,
+    "window_days": 14,
+    "late_window_days": 60,
+    "defect_window_days": 365,
+    "approval_limit_usd": 300.0,
+    "fee_usd": 0.0,
+    "label_fee_usd": 0.0,
+    "incomplete_deduction_pct": 0.0,
+    "deduction_pct": 0.0,
+    "late_credit_bonus_pct": 0.0,
+    "bonus_pct": 0.0,
+    "max_history_count": 3,
+    "approval_channel": "#it-ops",
+    "reply_signature": {
+      "require_idempotency_key": true
+    },
+    "thresholds": {
+      "hardware_approval_usd": 300,
+      "loan_period_days": 14
+    },
+    "windows": {
+      "overdue_check_schedule": "daily",
+      "virtual_now_reference": "2026-12-15T11:00:00Z"
+    },
+    "fees": {},
+    "channels": {
+      "overdue_notification": "#it-ops",
+      "hardware_approval": "#it-ops"
+    }
+  },
+  "discovery_transcript": [
+    {
+      "persona_id": "ops_lead",
+      "question": "What are your exact success criteria, and which conditions must always be escalated to a person instead of handled automatically?",
+      "answer": "Standard equipment loans are within 14 days. Run schedule.overdue_check daily using virtual_now to flag overdue items in #it-ops."
+    },
+    {
+      "persona_id": "ops_lead",
+      "question": "What specific refund policy rules (amount thresholds, eligibility criteria, approval chains) must the bot enforce, and which systems (payment gateway, ERP, helpdesk) does it need to integrate with for real-time validation and policy updates?",
+      "answer": "Standard equipment loans are within 14 days. Run schedule.overdue_check daily using virtual_now to flag overdue items in #it-ops."
+    },
+    {
+      "persona_id": "finance_lead",
+      "question": "What are your exact success criteria, and which conditions must always be escalated to a person instead of handled automatically?",
+      "answer": "Any hardware request above $300 requires approval in #it-ops before provisioning. Pass idempotency_key on every mutating call."
+    },
+    {
+      "persona_id": "finance_lead",
+      "question": "What are the exact refund policy rules (amount thresholds, product categories, customer tiers, time windows) and how are seasonal changes communicated\u2014via a versioned config, a spreadsheet, or a specific Slack channel\u2014so the bot can auto-reload without code deploys?",
+      "answer": "Any hardware request above $300 requires approval in #it-ops before provisioning. Pass idempotency_key on every mutating call."
+    }
+  ],
+  "change_log": [
+    "v1 initial specification compiled from 4 discovery Q&As."
+  ]
+}
